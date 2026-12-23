@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import {
   Search, Bell, MessageCircle, Plus, Menu, X, ChevronDown, LogOut, Settings, Store, ShieldCheck,
@@ -114,6 +114,13 @@ export default function MemberLayout() {
   const isHome = location.pathname === '/app' || location.pathname === '/app/'
   const isCart = location.pathname.startsWith('/app/cart')
   const fullBleed = location.pathname.startsWith('/app/map') || location.pathname.startsWith('/app/chat')
+
+  useEffect(() => {
+    if (!mobileNavOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [mobileNavOpen])
 
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-canvas">
@@ -239,25 +246,43 @@ export default function MemberLayout() {
       {/* Mobile drawer nav */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-dark/45 backdrop-blur-sm animate-fade-in" onClick={() => setMobileNavOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 flex w-[285px] flex-col bg-surface shadow-pop" style={{ animation: 'slideInLeft .24s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-            <div className="flex items-center justify-between border-b border-line p-4">
-              <Logo />
-              <button onClick={() => setMobileNavOpen(false)} className="rounded-xl p-1.5 text-ink-soft hover:bg-canvas">
-                <X className="h-5 w-5" />
-              </button>
+          <div className="absolute inset-0 bg-dark/50 backdrop-blur-sm animate-fade-in" onClick={() => setMobileNavOpen(false)} />
+          <div
+            className="absolute left-0 top-0 flex h-[100dvh] w-[min(296px,86vw)] flex-col bg-surface shadow-pop"
+            style={{ animation: 'slideInLeft .24s cubic-bezier(0.16, 1, 0.3, 1)' }}
+          >
+            {/* Sticky drawer header + location selector */}
+            <div className="shrink-0 border-b border-line bg-surface">
+              <div className="flex items-center justify-between px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))]">
+                <Logo />
+                <button
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-canvas/70 text-ink-soft transition hover:bg-canvas hover:text-ink"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="px-3 pb-3">
+                <LocationSelector full />
+              </div>
             </div>
-            <div className="border-b border-line p-3"><LocationSelector /></div>
-            <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3">
-              {memberNav.map((item) => (
-                <SidebarLink key={item.to} item={item} onClick={() => setMobileNavOpen(false)} />
-              ))}
+
+            {/* Scrollable navigation items */}
+            <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin p-3">
+              <div className="flex flex-col gap-0.5">
+                {memberNav.map((item) => (
+                  <SidebarLink key={item.to} item={item} onClick={() => setMobileNavOpen(false)} />
+                ))}
+              </div>
             </nav>
-            <div className="border-t border-line p-3">
+
+            {/* Sticky bottom CTA */}
+            <div className="shrink-0 border-t border-line bg-surface/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
               <Link
                 to="/app/create"
                 onClick={() => setMobileNavOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/25"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-primary-600"
               >
                 <Plus className="h-4 w-4" /> Create listing or post
               </Link>
