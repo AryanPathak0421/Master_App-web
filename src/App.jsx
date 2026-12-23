@@ -11,12 +11,17 @@ const Home = lazy(() => import('./pages/Home'))
 const Community = lazy(() => import('./pages/community/Community'))
 const SOS = lazy(() => import('./pages/sos/SOS'))
 const Food = lazy(() => import('./pages/food/Food'))
+const FoodDetail = lazy(() => import('./pages/food/FoodDetail'))
 const Marketplace = lazy(() => import('./pages/marketplace/Marketplace'))
+const ListingDetail = lazy(() => import('./pages/marketplace/ListingDetail'))
 const MarketRun = lazy(() => import('./pages/market-run/MarketRun'))
 const Luggage = lazy(() => import('./pages/luggage/Luggage'))
 const Parties = lazy(() => import('./pages/parties/Parties'))
 const Bestie = lazy(() => import('./pages/bestie/Bestie'))
 const Businesses = lazy(() => import('./pages/businesses/Businesses'))
+const BusinessDetail = lazy(() => import('./pages/businesses/BusinessDetail'))
+const Cart = lazy(() => import('./pages/cart/Cart'))
+const OrderDetail = lazy(() => import('./pages/orders/OrderDetail'))
 const NearbyMap = lazy(() => import('./pages/nearby/NearbyMap'))
 const Activity = lazy(() => import('./pages/Activity'))
 const Profile = lazy(() => import('./pages/Profile'))
@@ -66,12 +71,17 @@ export default function App() {
             <Route path="community" element={<Community />} />
             <Route path="sos" element={<SOS />} />
             <Route path="food" element={<Food />} />
+            <Route path="food/:id" element={<FoodDetail />} />
             <Route path="marketplace" element={<Marketplace />} />
+            <Route path="marketplace/:id" element={<ListingDetail />} />
             <Route path="market-run" element={<MarketRun />} />
             <Route path="luggage" element={<Luggage />} />
             <Route path="parties" element={<Parties />} />
             <Route path="bestie" element={<Bestie />} />
             <Route path="businesses" element={<Businesses />} />
+            <Route path="businesses/:id" element={<BusinessDetail />} />
+            <Route path="cart" element={<Cart />} />
+            <Route path="orders/:id" element={<OrderDetail />} />
             <Route path="map" element={<NearbyMap />} />
             <Route path="activity" element={<Activity />} />
             <Route path="profile" element={<Profile />} />

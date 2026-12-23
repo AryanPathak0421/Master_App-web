@@ -38,7 +38,7 @@ const storyCategories = [
 ]
 
 export default function Home() {
-  const { user, neighbourhood } = useApp()
+  const { user, neighbourhood, addToCart, cartCount } = useApp()
   const { openMenu, openNotif } = useOutletContext() || {}
   const toast = useToast()
   const navigate = useNavigate()
@@ -115,6 +115,18 @@ export default function Home() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <Link
+                to="/app/cart"
+                aria-label="Cart"
+                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                {cartCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[10px] font-bold text-white ring-2 ring-dark">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
               <Link
                 to="/app/create"
                 aria-label="Create"
@@ -295,18 +307,23 @@ export default function Home() {
             {foodListings.map((f) => (
               <div key={f.id} className="card-interactive group w-44 shrink-0 overflow-hidden sm:w-48">
                 <div className="relative h-28 overflow-hidden bg-canvas">
-                  <img src={f.image} alt={f.dish} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <Link to={`/app/food/${f.id}`} className="block h-full w-full">
+                    <img src={f.image} alt={f.dish} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  </Link>
                   {f.free && <Badge tone="success" className="absolute left-2 top-2">FREE</Badge>}
                   <button
                     type="button"
-                    onClick={() => toast(`Added ${f.dish} to your order`, { type: 'success' })}
+                    onClick={() => {
+                      addToCart({ id: f.id, name: f.dish, seller: f.chef, price: f.price, image: f.image, kind: 'food' })
+                      toast(`Added ${f.dish} to cart`, { type: 'success' })
+                    }}
                     aria-label={`Add ${f.dish}`}
                     className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-white shadow-md transition hover:scale-105 hover:bg-secondary-600"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
-                <Link to="/app/food" className="block p-3">
+                <Link to={`/app/food/${f.id}`} className="block p-3">
                   <h3 className="truncate text-sm font-bold text-ink">{f.dish}</h3>
                   <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-soft">
                     <ChefHat className="h-3 w-3 text-secondary-600" /> {f.chef}
@@ -334,7 +351,7 @@ export default function Home() {
 
           <div className="flex min-w-0 w-full gap-3 overflow-x-auto no-scrollbar pb-1">
             {businesses.slice(0, 5).map((b) => (
-              <Link key={b.id} to="/app/businesses" className="card-interactive group w-56 shrink-0 overflow-hidden">
+              <Link key={b.id} to={`/app/businesses/${b.id}`} className="card-interactive group w-56 shrink-0 overflow-hidden">
                 <div className="relative h-28 overflow-hidden bg-canvas">
                   <img src={b.image} alt={b.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-dark/55 via-transparent to-transparent" />
@@ -379,9 +396,14 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Floating Quick SOS / Help Widget */}
+      {/* Floating Quick SOS / Help Widget (shifts up when cart bar is visible) */}
       {showSosFab && (
-        <div className="fixed bottom-20 right-3 z-30 flex items-center gap-1.5 rounded-2xl border border-line bg-surface/95 p-1.5 pr-2.5 shadow-pop backdrop-blur-md lg:bottom-6 lg:right-6">
+        <div
+          className={cn(
+            'fixed right-3 z-30 flex items-center gap-1.5 rounded-2xl border border-line bg-surface/95 p-1.5 pr-2.5 shadow-pop backdrop-blur-md lg:right-6',
+            cartCount > 0 ? 'bottom-36 lg:bottom-24' : 'bottom-20 lg:bottom-6',
+          )}
+        >
           <Link to="/app/sos" className="flex items-center gap-2 rounded-xl px-1.5 py-0.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-danger text-white shadow-sm">
               <Siren className="h-4 w-4" />

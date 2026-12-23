@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ShoppingBag, Plus, MapPin, Heart, Share2, Flag, MessageCircle, SlidersHorizontal,
   AlertTriangle, Star,
@@ -109,7 +110,7 @@ function DetailModal({ m, open, onClose }) {
                 Member since 2026 • <Star className="h-3 w-3 fill-warning text-warning" /> 4.7
               </p>
             </div>
-            <Button size="sm" variant="outline">View</Button>
+            <Button size="sm" variant="outline" as={Link} to={`/app/marketplace/${m.id}`} onClick={onClose}>Full page</Button>
           </div>
         </div>
       </Modal>

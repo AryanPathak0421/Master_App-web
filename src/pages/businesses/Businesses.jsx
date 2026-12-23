@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Store, MapPin, Star, Phone, MessageCircle, CalendarCheck, TrendingUp, Crown, Check } from 'lucide-react'
 import PageHeader from '../../components/ui/PageHeader'
 import Button from '../../components/ui/Button'
@@ -43,7 +44,7 @@ function BusinessCard({ b, onOpen }) {
             <MapPin className="h-3 w-3 text-primary" /> {b.distance}
           </span>
         </div>
-        <Button full size="sm" variant="outline" className="mt-3" onClick={() => onOpen(b)}>View business</Button>
+        <Button full size="sm" variant="outline" className="mt-3" as={Link} to={`/app/businesses/${b.id}`}>View business</Button>
       </div>
     </div>
   )

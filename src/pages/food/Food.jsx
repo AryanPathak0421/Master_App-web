@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   UtensilsCrossed, Plus, MapPin, Leaf, Drumstick, ChefHat, Minus,
   ShoppingBag, Star, Search, Heart, Clock, Sparkles, ChevronRight,
 } from 'lucide-react'
+import { useApp } from '../../context/AppContext'
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
 import { Segmented } from '../../components/ui/Tabs'
@@ -115,6 +117,7 @@ function FoodCard({ f, onOpen, onQuickOrder }) {
 
 function DetailModal({ f, open, onClose }) {
   const toast = useToast()
+  const { addToCart } = useApp()
   const [qty, setQty] = useState(1)
   if (!f) return null
   return (
@@ -125,9 +128,16 @@ function DetailModal({ f, open, onClose }) {
           <span className="tabular w-6 text-center font-bold">{qty}</span>
           <button onClick={() => setQty((q) => Math.min(f.plates, q + 1))} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-canvas"><Plus className="h-4 w-4" /></button>
         </div>
-        <Button onClick={() => { toast(`Order placed for ${qty} plate(s)`, { type: 'success' }); onClose() }}>
-          <ShoppingBag className="h-4 w-4" /> {f.free ? 'Claim' : `Order • ${inr(f.price * qty)}`}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button as={Link} to={`/app/food/${f.id}`} variant="outline" onClick={onClose}>Full details</Button>
+          <Button onClick={() => {
+            addToCart({ id: f.id, name: f.dish, seller: f.chef, price: f.price, image: f.image, kind: 'food' }, qty)
+            toast(`Added ${qty} × ${f.dish} to cart`, { type: 'success' })
+            onClose()
+          }}>
+            <ShoppingBag className="h-4 w-4" /> {f.free ? 'Claim' : `Add • ${inr(f.price * qty)}`}
+          </Button>
+        </div>
       </div>}>
       <div className="grid gap-4">
         <div className="overflow-hidden rounded-xl border border-line">
@@ -213,6 +223,7 @@ function ChefDashboard() {
 
 export default function Food() {
   const toast = useToast()
+  const { addToCart } = useApp()
   const [mode, setMode] = useState('browse')
   const [tab, setTab] = useState('All')
   const [vegOnly, setVegOnly] = useState(false)
@@ -333,7 +344,10 @@ export default function Food() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => toast(`Added ${f.dish}`, { type: 'success' })}
+                    onClick={() => {
+                      addToCart({ id: f.id, name: f.dish, seller: f.chef, price: f.price, image: f.image, kind: 'food' })
+                      toast(`Added ${f.dish} to cart`, { type: 'success' })
+                    }}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-white shadow-sm hover:bg-secondary-600"
                     aria-label="Quick add"
                   >
@@ -351,7 +365,10 @@ export default function Food() {
                   key={f.id}
                   f={f}
                   onOpen={(x) => setActive(x)}
-                  onQuickOrder={(x) => toast(`Added ${x.dish} to your order`, { type: 'success' })}
+                  onQuickOrder={(x) => {
+                    addToCart({ id: x.id, name: x.dish, seller: x.chef, price: x.price, image: x.image, kind: 'food' })
+                    toast(`Added ${x.dish} to cart`, { type: 'success' })
+                  }}
                 />
               ))}
             </div>

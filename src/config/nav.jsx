@@ -17,6 +17,7 @@ export const memberNav = [
   { to: '/app/bestie', label: 'Bestie Corner', icon: Heart },
   { to: '/app/businesses', label: 'Local Businesses', icon: Store },
   { to: '/app/map', label: 'Nearby Map', icon: Map },
+  { to: '/app/cart', label: 'Cart & Checkout', icon: ShoppingBag },
   { to: '/app/activity', label: 'My Activity', icon: Activity },
   { to: '/app/profile', label: 'Profile', icon: User },
 ]

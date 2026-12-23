@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import {
   Search, Bell, MessageCircle, Plus, Menu, X, ChevronDown, LogOut, Settings, Store, ShieldCheck,
+  ShoppingBag, ChevronRight,
 } from 'lucide-react'
 import { memberNav, mobileNav } from '../config/nav'
-import { cn } from '../lib/cn'
+import { cn, inr } from '../lib/cn'
 import Avatar from '../components/ui/Avatar'
 import { VerifiedBadge } from '../components/ui/Badge'
 import LocationSelector from '../components/navigation/LocationSelector'
@@ -106,11 +107,12 @@ export function ProfileMenu({ hero = false }) {
 }
 
 export default function MemberLayout() {
-  const { neighbourhood } = useApp()
+  const { neighbourhood, cartCount, cartSubtotal } = useApp()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const location = useLocation()
   const isHome = location.pathname === '/app' || location.pathname === '/app/'
+  const isCart = location.pathname.startsWith('/app/cart')
   const fullBleed = location.pathname.startsWith('/app/map') || location.pathname.startsWith('/app/chat')
 
   return (
@@ -162,6 +164,19 @@ export default function MemberLayout() {
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Create</span>
+            </Link>
+
+            <Link
+              to="/app/cart"
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-ink-soft transition hover:bg-canvas hover:text-ink"
+              aria-label="Cart"
+            >
+              <ShoppingBag className="h-[18px] w-[18px]" />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             <button
@@ -249,6 +264,29 @@ export default function MemberLayout() {
             </div>
           </div>
           <style>{`@keyframes slideInLeft { from { transform: translateX(-100%);} to { transform: translateX(0);} }`}</style>
+        </div>
+      )}
+
+      {/* Floating Cart Bar (appears across pages when cart has items) */}
+      {cartCount > 0 && !isCart && (
+        <div className="pointer-events-none fixed bottom-20 left-3 right-3 z-30 flex justify-center lg:bottom-6 lg:left-auto lg:right-6">
+          <Link
+            to="/app/cart"
+            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-primary to-primary-700 px-4 py-3 text-white shadow-pop transition hover:brightness-105 lg:w-auto lg:min-w-[300px]"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+                <ShoppingBag className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-white/80">{cartCount} item{cartCount > 1 ? 's' : ''} in cart</p>
+                <p className="tabular text-sm font-extrabold">{inr(cartSubtotal)}</p>
+              </div>
+            </div>
+            <span className="flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-primary">
+              View Cart <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
         </div>
       )}
 
