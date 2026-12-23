@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased selection:bg-primary/15 selection:text-primary-800;
+    font-feature-settings: 'cv11', 'ss01';
+    overflow-x: clip;
+  }
+  main > * {
+    min-width: 0;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  * {
+    @apply border-line;
+  }
+  h1, h2, h3, h4, h5 {
+    @apply text-ink font-bold tracking-tight;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-line/90 rounded-2xl shadow-card transition-all duration-200;
+  }
+  .card-interactive {
+    @apply card hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-pop;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink
+      placeholder:text-ink-soft/65 outline-none transition-all duration-150
+      focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60;
+  }
+  .label {
+    @apply block text-xs font-bold uppercase tracking-wider text-ink-soft mb-1.5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold
+      border border-line bg-surface text-ink-soft transition-all duration-150 cursor-pointer select-none
+      hover:border-primary/30 hover:text-ink;
+  }
+  .chip-active {
+    @apply bg-primary text-white border-primary shadow-sm shadow-primary/25 hover:text-white;
+  }
+  .glass {
+    @apply bg-surface/85 backdrop-blur-xl border border-white/60;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { @apply bg-line rounded-full hover:bg-ink-soft/30; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* subtle architectural dot/grid background for maps and previews */
+.map-grid {
+  background-color: #ECEFF8;
+  background-image:
+    radial-gradient(rgba(89,54,217,0.12) 1px, transparent 1px),
+    linear-gradient(rgba(89,54,217,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(89,54,217,0.045) 1px, transparent 1px);
+  background-size: 28px 28px, 28px 28px, 28px 28px;
+}
+
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
