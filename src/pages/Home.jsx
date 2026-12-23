@@ -101,7 +101,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-b from-dark/70 via-dark/35 to-dark/95" />
 
           {/* Merged Mobile/Tablet Top Bar inside the Banner */}
-          <div className="relative z-20 flex items-center justify-between gap-2 px-3 pt-3 sm:px-5 sm:pt-4 lg:hidden">
+          <div className="relative z-20 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4 lg:hidden">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <button
                 type="button"
