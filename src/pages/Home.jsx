@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import {
   Siren, UtensilsCrossed, ShoppingBag, ShoppingCart,
@@ -47,6 +47,14 @@ export default function Home() {
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [quickPill, setQuickPill] = useState('Trending')
   const [showSosFab, setShowSosFab] = useState(true)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   let posts = tab === 'All' ? communityPosts : communityPosts.filter((p) => p.category === tab)
   if (verifiedOnly) posts = posts.filter((p) => p.verified)
@@ -90,7 +98,61 @@ export default function Home() {
 
   return (
     <div className="grid min-w-0 w-full grid-cols-1 gap-5">
-      {/* Tall Immersive Hero Banner (merged header on mobile/tablet + increased banner height) */}
+      {/* Sticky Mobile/Tablet Top Bar (transparent over hero at top, frosted dark glass when scrolled) */}
+      <div
+        className={cn(
+          'fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] transition-all duration-200 sm:px-5 lg:hidden',
+          scrolled ? 'border-b border-white/10 bg-dark/85 shadow-pop backdrop-blur-xl' : 'bg-transparent',
+        )}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <button
+            type="button"
+            onClick={openMenu}
+            aria-label="Open menu"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <LocationSelector hero />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <Link
+            to="/app/cart"
+            aria-label="Cart"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {cartCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[10px] font-bold text-white ring-2 ring-dark">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+          <Link
+            to="/app/create"
+            aria-label="Create"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
+          >
+            <Plus className="h-4 w-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={openNotif}
+            aria-label="Notifications"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
+          >
+            <Bell className="h-4 w-4" />
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white ring-2 ring-dark">
+              2
+            </span>
+          </button>
+          <ProfileMenu hero />
+        </div>
+      </div>
+
+      {/* Tall Immersive Hero Banner */}
       <section className="relative">
         <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-b-[28px] bg-dark text-white shadow-pop sm:min-h-[410px] lg:min-h-[320px] lg:rounded-3xl lg:border lg:border-primary/20">
           <img
@@ -100,57 +162,8 @@ export default function Home() {
           />
           <div className="absolute inset-0 bg-gradient-to-b from-dark/70 via-dark/35 to-dark/95" />
 
-          {/* Merged Mobile/Tablet Top Bar inside the Banner */}
-          <div className="relative z-20 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4 lg:hidden">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <button
-                type="button"
-                onClick={openMenu}
-                aria-label="Open menu"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <LocationSelector hero />
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <Link
-                to="/app/cart"
-                aria-label="Cart"
-                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                {cartCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[10px] font-bold text-white ring-2 ring-dark">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-              <Link
-                to="/app/create"
-                aria-label="Create"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
-              >
-                <Plus className="h-4 w-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={openNotif}
-                aria-label="Notifications"
-                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-dark/35 text-white backdrop-blur-md transition hover:bg-dark/55"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white ring-2 ring-dark">
-                  2
-                </span>
-              </button>
-              <ProfileMenu hero />
-            </div>
-          </div>
-
           {/* Spacious Center Headline + Live Neighbourhood Status */}
-          <div className="relative z-10 px-4 pt-4 pb-7 sm:px-6 sm:pt-6 sm:pb-9 lg:pt-6">
+          <div className="relative z-10 mt-auto px-4 pt-20 pb-7 sm:px-6 sm:pt-24 sm:pb-9 lg:pt-8">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-secondary-300 backdrop-blur-md sm:text-[11px]">
                 <Sparkles className="h-3 w-3 shrink-0" />
